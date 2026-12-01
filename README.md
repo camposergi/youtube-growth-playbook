@@ -11,6 +11,23 @@ Playbook práctico para crecer en YouTube: estrategias de contenido, guiones, SE
 - `titulos/` — Opciones de títulos (≤60 caracteres) y conceptos de miniatura.
 - `seo/` — Descripciones SEO con palabras clave, capítulos y enlaces.
 - `templates/` — Plantillas reutilizables para nuevos proyectos.
+- `tools/` — Scripts para automatizar la generación de estrategias.
+
+## 🛠️ Herramienta: generador de estrategias
+
+El script `tools/generate.py` genera los 4 archivos de estrategia (ideas, guion, títulos, SEO) a partir de los datos de un proyecto:
+
+```bash
+python tools/generate.py \
+  --repo "sergiokenowy/mi-proyecto" \
+  --problem "Descripción del problema que resuelve" \
+  --stack "Python, FastAPI, PostgreSQL" \
+  --audience "Desarrolladores backend" \
+  --duration "2-3 min" \
+  --out ./output
+```
+
+Modo interactivo (sin argumentos): `python tools/generate.py`. Ver [`tools/README.md`](tools/README.md) para más detalles.
 
 ## 📚 Ejemplos incluidos
 
@@ -43,7 +60,7 @@ La plantilla [`templates/plantilla-estrategia.md`](templates/plantilla-estrategi
    ```bash
    git clone https://github.com/camposergi/youtube-growth-playbook.git
    ```
-2. Elige una idea de `ideas/` (o crea la tuya con la plantilla) y adapta el guion de `guiones/`.
+2. Elige una idea de `ideas/` (o crea la tuya con la plantilla o el generador) y adapta el guion de `guiones/`.
 3. Genera títulos y miniaturas desde `titulos/`.
 4. Copia la descripción SEO de `seo/` y personaliza los enlaces.
 5. Publica, mide y itera.
