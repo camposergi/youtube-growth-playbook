@@ -4,7 +4,7 @@
 
 Usage (CLI):
     python tools/generate.py --repo "name" --problem "..." --stack "..." \
-        --audience "..." --duration "2-3 min" --out ./output
+        --audience "..." --duration "2-3 min" --out ./output [--force]
 
 Usage (interactive):
     python tools/generate.py
@@ -17,16 +17,25 @@ import sys
 from datetime import datetime
 
 
+REQUIRED_FIELDS = ("repo", "problem", "stack", "audience")
+
+
 def slugify(text):
-    text = text.strip().lower()
-    text = re.sub(r"[^\w\s-]", "", text, flags=re.UNICODE)
-    text = re.sub(r"[\s_]+", "-", text)
-    text = re.sub(r"-+", "-", text).strip("-")
-    return text or "project"
+    """Return a filesystem-safe slug. Falls back to 'project-<timestamp>' if empty."""
+    text = (text or "").strip()
+    slug = re.sub(r"[^\w\s-]", "", text, flags=re.UNICODE)
+    slug = re.sub(r"[\s_]+", "-", slug)
+    slug = re.sub(r"-+", "-", slug).strip("-").lower()
+    if not slug:
+        slug = "project-{}".format(datetime.now().strftime("%Y%m%d%H%M%S"))
+    if any(ord(c) > 127 for c in slug):
+        print("Aviso: el slug contiene caracteres no-ASCII ('{}'). "
+              "Considera usar un nombre ASCII para el repo.".format(slug))
+    return slug
 
 
 def parse_duration(duration):
-    d = duration.lower().strip()
+    d = (duration or "").lower().strip()
     if "short" in d or "60" in d:
         return "short"
     return "longform"
@@ -43,7 +52,18 @@ def ask(prompt, default=None):
 
 
 def build_context(args):
-    if not args.repo:
+    provided = [getattr(args, f) for f in REQUIRED_FIELDS]
+    any_provided = any(v is not None and str(v).strip() != "" for v in provided)
+    all_provided = all(v is not None and str(v).strip() != "" for v in provided)
+
+    if any_provided and not all_provided:
+        missing = [f for f in REQUIRED_FIELDS
+                   if getattr(args, f) is None or str(getattr(args, f)).strip() == ""]
+        print("Error: modo CLI detectado pero faltan campos obligatorios: {}".format(", ".join(missing)))
+        print("Proporciona los cuatro: --repo, --problem, --stack, --audience")
+        sys.exit(2)
+
+    if not any_provided:
         print("=== YouTube Growth Playbook — Generador de estrategia ===\n")
         args.repo = ask("Nombre del repo (o URL)")
         args.problem = ask("Problema que resuelve")
@@ -105,7 +125,8 @@ def gen_ideas(ctx):
         lines.append("- **Título tentativo:** {}\n".format(title))
         lines.append("- **Gancho (0-15s):** [Escribe aquí el gancho visual + verbal de 15 segundos]\n")
         lines.append("- **Por qué funciona:** {}\n\n".format(why))
-    lines.append("---\n\n## Checklist de ideas\n\n")
+    lines.append("---\n\n")
+    lines.append("## Checklist de ideas\n\n")
     lines.append("- [ ] Idea validada (búsqueda + browse)\n")
     lines.append("- [ ] Gancho de 15s definido (visual + verbal)\n")
     return "".join(lines)
@@ -209,6 +230,22 @@ def gen_seo(ctx):
     return "".join(lines)
 
 
+def confirm_overwrite(existing_files, force):
+    if not existing_files:
+        return True
+    print("Aviso: los siguientes archivos ya existen y serán sobrescritos:")
+    for f in existing_files:
+        print("  - {}".format(f))
+    if force:
+        print("(--force activo: sobrescribiendo sin confirmación)")
+        return True
+    try:
+        ans = input("¿Sobrescribir? (s/N): ").strip().lower()
+    except EOFError:
+        ans = ""
+    return ans in ("s", "si", "y", "yes")
+
+
 def main():
     parser = argparse.ArgumentParser(description="Genera estrategia YouTube desde datos de proyecto.")
     parser.add_argument("--repo", help="Nombre o URL del repo")
@@ -217,6 +254,7 @@ def main():
     parser.add_argument("--audience", help="Público objetivo")
     parser.add_argument("--duration", help="Duración del video", default=None)
     parser.add_argument("--out", help="Directorio de salida", default=None)
+    parser.add_argument("--force", action="store_true", help="Sobrescribir archivos existentes sin confirmar")
     args = parser.parse_args()
 
     args = build_context(args)
@@ -245,15 +283,19 @@ def main():
     for d in subdirs.values():
         os.makedirs(d, exist_ok=True)
 
-    files = {
-        subdirs["ideas"]: ("{}.md".format(slug), gen_ideas(ctx)),
-        subdirs["guiones"]: ("{}.md".format(slug), gen_guion(ctx)),
-        subdirs["titulos"]: ("{}.md".format(slug), gen_titulos(ctx)),
-        subdirs["seo"]: ("{}.md".format(slug), gen_seo(ctx)),
-    }
+    planned = [
+        (os.path.join(subdirs["ideas"], "{}.md".format(slug)), gen_ideas(ctx)),
+        (os.path.join(subdirs["guiones"], "{}.md".format(slug)), gen_guion(ctx)),
+        (os.path.join(subdirs["titulos"], "{}.md".format(slug)), gen_titulos(ctx)),
+        (os.path.join(subdirs["seo"], "{}.md".format(slug)), gen_seo(ctx)),
+    ]
 
-    for directory, (fname, content) in files.items():
-        path = os.path.join(directory, fname)
+    existing = [p for p, _ in planned if os.path.exists(p)]
+    if not confirm_overwrite(existing, args.force):
+        print("Cancelado. No se sobrescribió ningún archivo.")
+        sys.exit(0)
+
+    for path, content in planned:
         with open(path, "w", encoding="utf-8") as f:
             f.write(content)
         print("Creado: {}".format(path))

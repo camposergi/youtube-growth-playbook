@@ -16,6 +16,24 @@ python tools/generate.py \
   --out ./output
 ```
 
+### Argumentos
+
+| Argumento | Obligatorio (CLI) | Descripción |
+|---|---|---|
+| `--repo` | Sí | Nombre o URL del repo |
+| `--problem` | Sí | Problema que resuelve |
+| `--stack` | Sí | Stack tecnológico / lenguaje |
+| `--audience` | Sí | Público objetivo |
+| `--duration` | No | Duración (default: 2-3 min). "Short" o "60" → formato Shorts |
+| `--out` | No | Directorio de salida (default: ./output) |
+| `--force` | No | Sobrescribir archivos existentes sin confirmar |
+
+### Validación
+
+- En modo CLI (cuando se proporciona al menos uno de los 4 campos obligatorios), **todos** deben estar presentes; de lo contrario se muestra un error y se sale.
+- Si el slug resultante está vacío o contiene solo caracteres no latinos, se usa un fallback `project-<timestamp>`.
+- Si los archivos de salida ya existen, se muestra una lista y se pide confirmación (s/N) antes de sobrescribir, a menos que se use `--force`.
+
 ### Uso (interactivo)
 
 ```bash
