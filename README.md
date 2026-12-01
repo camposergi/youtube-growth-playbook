@@ -12,13 +12,38 @@ Playbook práctico para crecer en YouTube: estrategias de contenido, guiones, SE
 - `seo/` — Descripciones SEO con palabras clave, capítulos y enlaces.
 - `templates/` — Plantillas reutilizables para nuevos proyectos.
 
+## 📚 Ejemplos incluidos
+
+Dos casos completos (ideas + guion + títulos/miniaturas + descripción SEO) para que el playbook tenga variedad de nichos:
+
+1. **9Proxy (marketing/infraestructura)** — Proxies residenciales para campañas de YouTube: evitar bloqueos, sesiones de 3-7h, geo-targeting, optimización de presupuesto.
+   - [`ideas/ejemplo-9proxy.md`](ideas/ejemplo-9proxy.md)
+   - [`guiones/ejemplo-9proxy.md`](guiones/ejemplo-9proxy.md)
+   - [`titulos/ejemplo-9proxy.md`](titulos/ejemplo-9proxy.md)
+   - [`seo/ejemplo-9proxy.md`](seo/ejemplo-9proxy.md)
+
+2. **AnimadorExpress (software)** — Tool en Python que convierte un guion en YAML en un MP4 animado con voz y música (FFmpeg, Pillow, edge-tts, MoviePy).
+   - [`ideas/ejemplo-animador-express.md`](ideas/ejemplo-animador-express.md)
+   - [`guiones/ejemplo-animador-express.md`](guiones/ejemplo-animador-express.md)
+   - [`titulos/ejemplo-animador-express.md`](titulos/ejemplo-animador-express.md)
+   - [`seo/ejemplo-animador-express.md`](seo/ejemplo-animador-express.md)
+
+## 🧩 Cómo usar la plantilla en blanco
+
+La plantilla [`templates/plantilla-estrategia.md`](templates/plantilla-estrategia.md) es el punto de partida para cualquier proyecto nuevo:
+
+1. Copia la plantilla a una carpeta nueva (ej. `ideas/mi-proyecto.md`, `guiones/mi-proyecto.md`, etc.).
+2. Rellena los datos del proyecto: nombre/URL del repo, problema, stack, audiencia y duración.
+3. Completa cada sección siguiendo la estructura de los ejemplos (ideas → guion → títulos/miniaturas → descripción SEO).
+4. Adapta el tono y los detalles al nicho real; los ejemplos sirven como referencia de formato, no de contenido.
+
 ## 🚀 Cómo usar este repo
 
 1. Clona el repositorio:
    ```bash
    git clone https://github.com/camposergi/youtube-growth-playbook.git
    ```
-2. Elige una idea de `ideas/` y adapta el guion de `guiones/`.
+2. Elige una idea de `ideas/` (o crea la tuya con la plantilla) y adapta el guion de `guiones/`.
 3. Genera títulos y miniaturas desde `titulos/`.
 4. Copia la descripción SEO de `seo/` y personaliza los enlaces.
 5. Publica, mide y itera.
